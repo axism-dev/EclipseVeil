@@ -3,23 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Updates</title>
+  <title>EclipseVeil — Updates</title>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       max-width: 620px;
-      margin: 4rem auto;
+      margin: 3.5rem auto;
       padding: 0 1.25rem;
       color: #111;
       line-height: 1.6;
     }
-    h1 { font-size: 1.2rem; margin-bottom: 2rem; border-bottom: 1px solid #eee; padding-bottom: 0.75rem; }
-    .line { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.65rem 0; border-bottom: 1px solid #f2f2f2; font-size: 0.95rem; }
-    .date { font-family: monospace; color: #777; font-size: 0.85rem; }
-    .tag { background: #efefef; padding: 0.1rem 0.45rem; border-radius: 4px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+
+    /* Minecraft-style Blocky Title */
+    .mc-logo {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(1.45rem, 6vw, 2.35rem);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #d8d8d8;
+      -webkit-text-stroke: 2px #1e1e1e;
+      text-shadow:
+        0 2px 0 #8a8a8a,
+        0 4px 0 #666666,
+        0 6px 0 #444444,
+        0 8px 0 #222222,
+        0 10px 12px rgba(0, 0, 0, 0.35);
+      margin-bottom: 2.25rem;
+      user-select: none;
+    }
+
+    h1 {
+      font-size: 1.1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 0.65rem;
+      color: #333;
+    }
+
+    .line {
+      display: flex;
+      gap: 0.6rem;
+      align-items: baseline;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid #f2f2f2;
+      font-size: 0.95rem;
+    }
+
+    .date {
+      font-family: monospace;
+      color: #777;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .tag {
+      background: #efefef;
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    footer {
+      margin-top: 3.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid #eee;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #777;
+    }
   </style>
 </head>
 <body>
+
+  <div class="mc-logo">EclipseVeil</div>
 
   <h1>Updates</h1>
 
@@ -27,17 +88,33 @@
 
   <div class="line">
     <span class="date">2027-01-01</span>
-    <span class="tag">Launch</span>
-    <span>Started the site and put up the first line.</span>
+    <span class="tag">Initialization</span>
+    <span>Axis makes this site to update players.</span>
   </div>
 
   <div class="line">
     <span class="date">2027-01-02</span>
-    <span class="tag">Design</span>
-    <span>Cleaned up the spacing so it reads faster on mobile.</span>
+    <span class="tag">Chunks</span>
+    <span>500,000+ chunks generated (12000) world border for overworld.</span>
+  </div>
+
+  <div class="line">
+    <span class="date">2027-01-02</span>
+    <span class="tag">Chunks</span>
+    <span>99,000+ chunks generated (5000) world border for nether.</span>
+  </div>
+
+  <div class="line">
+    <span class="date">2027-01-02</span>
+    <span class="tag">Chunks</span>
+    <span>99,000+ chunks generated (5000) world border for End.</span>
   </div>
 
   <!-- PASTE NEXT ONE HERE -->
+
+  <footer>
+    made by Axis° managed by Axis°
+  </footer>
 
 </body>
 </html>
