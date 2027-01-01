@@ -4,38 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EclipseVeil — Updates</title>
-  <link href="https://fonts.cdnfonts.com/css/minecrafter" rel="stylesheet">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       max-width: 620px;
-      margin: 3.5rem auto;
+      margin: 2rem auto;
       padding: 0 1.25rem;
       color: #111;
       line-height: 1.6;
+      background: #fff;
     }
 
-    /* Authentic Minecraft Title Logo Style */
-    .mc-logo {
-      font-family: 'minecrafter', 'Minecrafter', sans-serif;
-      font-weight: 500;
-      font-size: clamp(1.9rem, 7.5vw, 3.3rem);
-      text-align: center;
-      text-transform: uppercase;
-      letter-spacing: 3px;
-      line-height: 1.15;
-      background: linear-gradient(180deg, #ffffff 0%, #dcdcdc 48%, #9e9e9e 52%, #cfcfcf 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      -webkit-text-stroke: 2px #1a1a1a;
-      filter:
-        drop-shadow(0 2px 0 #555555)
-        drop-shadow(0 3px 0 #3a3a3a)
-        drop-shadow(0 4px 0 #222222)
-        drop-shadow(0 6px 0 #111111)
-        drop-shadow(0 9px 10px rgba(0, 0, 0, 0.35));
-      margin-bottom: 2.25rem;
-      user-select: none;
+    /* Crops out the extra top/bottom white space of icon.jpg */
+    .logo-wrap {
+      width: 100%;
+      max-width: 480px;
+      height: 110px;
+      margin: 0 auto 1rem auto;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mc-logo-img {
+      width: 100%;
+      height: auto;
+      display: block;
     }
 
     h1 {
@@ -84,7 +79,140 @@
 </head>
 <body>
 
-  <div class="mc-logo">ECLIPSEVEIL</div>
+  <div class="logo-wrap">
+    <img src="icon.jpg" alt="ECLIPSEVEIL" class="mc-logo-img">
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- TEMPORARY 2027 SNOW EVENT BLOCK (Delete this later)       -->
+  <!-- ========================================================= -->
+  <style>
+    .mc-winter-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      background: #f0f7ff;
+      border: 2px solid #b8d8f8;
+      box-shadow: inset 0 -3px 0 #cfe5fc;
+      border-radius: 4px;
+      padding: 0.5rem 0.85rem;
+      margin: 0 auto 1.75rem auto;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #24527a;
+      text-align: center;
+    }
+    .mc-pixel-badge {
+      background: #3b82f6;
+      color: #fff;
+      padding: 0.15rem 0.45rem;
+      border: 2px solid #1d4ed8;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+    #mcSnowCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+
+  <div class="mc-winter-banner">
+    <span>❄</span>
+    <span>HAPPY NEW YEAR</span>
+    <span class="mc-pixel-badge">2027</span>
+    <span>❄</span>
+  </div>
+
+  <canvas id="mcSnowCanvas"></canvas>
+
+  <script>
+    (function() {
+      const canvas = document.getElementById('mcSnowCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Pixel-art Minecraft-style falling items (square snow, ice blocks, snowballs, 2027 tags)
+      const items = [];
+      const types = ['snow', 'snow', 'snow', 'ice', 'snowball', '2027'];
+
+      for (let i = 0; i < 38; i++) {
+        items.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: Math.floor(Math.random() * 4) + 5, // Blocky pixel sizes
+          speedY: 0.6 + Math.random() * 1.1,
+          speedX: (Math.random() - 0.5) * 0.4,
+          type: types[Math.floor(Math.random() * types.length)]
+        });
+      }
+
+      function drawItem(p) {
+        const x = Math.round(p.x);
+        const y = Math.round(p.y);
+        const s = p.size;
+
+        if (p.type === 'snow') {
+          // Crisp Minecraft square snow particle with subtle light-blue border
+          ctx.fillStyle = '#bae6fd';
+          ctx.fillRect(x - 1, y - 1, s + 2, s + 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x, y, s, s);
+        } else if (p.type === 'ice') {
+          // Mini packed-ice cube
+          ctx.fillStyle = '#7dd3fc';
+          ctx.fillRect(x, y, s + 2, s + 2);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(x + 1, y + 1, s - 1, 2);
+        } else if (p.type === 'snowball') {
+          // Pixelated Minecraft snowball sprite
+          ctx.fillStyle = '#93c5fd';
+          ctx.fillRect(x + 2, y, 6, 10);
+          ctx.fillRect(x, y + 2, 10, 6);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x + 2, y + 2, 6, 6);
+        } else if (p.type === '2027') {
+          // Tiny floating 2027 pixel tag
+          ctx.font = 'bold 10px monospace';
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.55)';
+          ctx.fillText('2027', x, y);
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of items) {
+          drawItem(p);
+          p.y += p.speedY;
+          p.x += p.speedX;
+          if (p.y > h + 15) {
+            p.y = -15;
+            p.x = Math.random() * w;
+          }
+          if (p.x > w + 15) p.x = -15;
+          if (p.x < -15) p.x = w + 15;
+        }
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+  </script>
+  <!-- ========================================================= -->
+  <!-- END TEMPORARY 2027 SNOW EVENT BLOCK                       -->
+  <!-- ========================================================= -->
 
   <h1>Updates</h1>
 
