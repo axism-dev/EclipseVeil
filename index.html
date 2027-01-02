@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EclipseVeil — Updates</title>
-  <!-- Minecraft Pixel Font -->
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -17,7 +15,6 @@
       background: #fff;
     }
 
-    /* Crops out the extra top/bottom white space of icon.jpg */
     .logo-wrap {
       width: 100%;
       max-width: 480px;
@@ -35,39 +32,64 @@
       display: block;
     }
 
-    /* ========================================================= */
-    /* MINECRAFT % BUILT WIDGET STYLES                           */
-    /* ========================================================= */
-    .mc-progress-wrap {
-      margin: 0 auto 1.75rem auto;
-      font-family: 'Press Start 2P', monospace;
-    }
-
-    .mc-progress-header {
+    /* --- BUILT PERCENTAGE BLOCK (removable) --- */
+    .build-percent-block {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
-      color: #15803d;
-      margin-bottom: 0.55rem;
-      text-shadow: 1px 1px 0 #dcfce7;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 2px solid #d1d9e6;
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1.25rem;
+      font-family: monospace;
+      font-size: 0.9rem;
+      color: #1e293b;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
     }
 
-    .mc-progress-bar {
+    .build-percent-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .build-percent-label {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.78rem;
+      color: #475569;
+    }
+
+    .build-percent-value {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #0f172a;
+    }
+
+    /* Pixel art animation canvas */
+    #buildCanvas {
+      image-rendering: pixelated;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      background: #f1f8ff;
       width: 100%;
-      height: 18px;
-      background: #1a2e1a;
-      border: 3px solid #14532d;
-      box-sizing: border-box;
-      padding: 2px;
-      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+      height: 130px;
+      display: block;
     }
 
-    .mc-progress-fill {
-      height: 100%;
-      background: #22c55e;
-      box-shadow: inset 0 3px 0 #4ade80, inset 0 -3px 0 #16a34a;
-      transition: width 0.3s ease;
+    .build-percent-right {
+      flex-shrink: 0;
+      width: 180px;
+      height: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .build-percent-left-text {
+      flex: 1;
     }
 
     h1 {
@@ -112,6 +134,17 @@
       font-size: 0.82rem;
       color: #777;
     }
+
+    /* Responsive */
+    @media (max-width: 500px) {
+      .build-percent-block {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .build-percent-right {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -134,7 +167,7 @@
       box-shadow: inset 0 -3px 0 #cfe5fc;
       border-radius: 4px;
       padding: 0.5rem 0.85rem;
-      margin: 0 auto 1.25rem auto;
+      margin: 0 auto 1.75rem auto;
       font-family: monospace;
       font-size: 0.85rem;
       font-weight: 700;
@@ -182,7 +215,6 @@
       window.addEventListener('resize', resize);
       resize();
 
-      // Pixel-art Minecraft-style falling items (square snow, ice blocks, snowballs, 2027 tags)
       const items = [];
       const types = ['snow', 'snow', 'snow', 'ice', 'snowball', '2027'];
 
@@ -190,7 +222,7 @@
         items.push({
           x: Math.random() * w,
           y: Math.random() * h,
-          size: Math.floor(Math.random() * 4) + 5, // Blocky pixel sizes
+          size: Math.floor(Math.random() * 4) + 5,
           speedY: 0.6 + Math.random() * 1.1,
           speedX: (Math.random() - 0.5) * 0.4,
           type: types[Math.floor(Math.random() * types.length)]
@@ -203,26 +235,22 @@
         const s = p.size;
 
         if (p.type === 'snow') {
-          // Crisp Minecraft square snow particle with subtle light-blue border
           ctx.fillStyle = '#bae6fd';
           ctx.fillRect(x - 1, y - 1, s + 2, s + 2);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(x, y, s, s);
         } else if (p.type === 'ice') {
-          // Mini packed-ice cube
           ctx.fillStyle = '#7dd3fc';
           ctx.fillRect(x, y, s + 2, s + 2);
           ctx.fillStyle = '#e0f2fe';
           ctx.fillRect(x + 1, y + 1, s - 1, 2);
         } else if (p.type === 'snowball') {
-          // Pixelated Minecraft snowball sprite
           ctx.fillStyle = '#93c5fd';
           ctx.fillRect(x + 2, y, 6, 10);
           ctx.fillRect(x, y + 2, 10, 6);
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(x + 2, y + 2, 6, 6);
         } else if (p.type === '2027') {
-          // Tiny floating 2027 pixel tag
           ctx.font = 'bold 10px monospace';
           ctx.fillStyle = 'rgba(59, 130, 246, 0.55)';
           ctx.fillText('2027', x, y);
@@ -251,22 +279,682 @@
   <!-- END TEMPORARY 2027 SNOW EVENT BLOCK                       -->
   <!-- ========================================================= -->
 
+
   <!-- ========================================================= -->
-  <!-- % BUILT PROGRESS BAR                                      -->
-  <!-- HOW TO UPDATE:                                            -->
-  <!-- 1. Change the number in "35%" inside <span id="buildPct">  -->
-  <!-- 2. Change "width: 35%;" on #buildFill to match it         -->
+  <!-- BUILD PERCENTAGE + STEVE ANIMATION BLOCK (removable)      -->
   <!-- ========================================================= -->
-  <div class="mc-progress-wrap">
-    <div class="mc-progress-header">
-      <span>SERVER PROGRESS</span>
-      <span id="buildPct">35% BUILT</span>
+  <!-- INSTRUCTIONS:
+       1. Change the number in the `data-build-percent` attribute
+          of the `.build-percent-block` div below to set the
+          percentage shown and the animation stage.
+       2. To remove this block entirely, delete everything from
+          this comment down to the closing comment marker
+          "END BUILD PERCENTAGE BLOCK".
+       3. The animation automatically updates based on the
+          percentage value (0, 10, 25, 50, 60, 80, 90, 100).
+  -->
+  <div class="build-percent-block" data-build-percent="60" id="buildPercentBlock">
+    <div class="build-percent-left-text">
+      <div class="build-percent-left">
+        <span class="build-percent-label">EclipseVeil Build Progress</span>
+        <span class="build-percent-value" id="buildPercentValue">60%</span>
+      </div>
+      <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.15rem;">
+        Steve is working on the house...
+      </div>
     </div>
-    <div class="mc-progress-bar">
-      <div id="buildFill" class="mc-progress-fill" style="width: 35%;"></div>
+    <div class="build-percent-right">
+      <canvas id="buildCanvas" width="200" height="140"></canvas>
     </div>
   </div>
+
+  <script>
+    (function() {
+      // ---- CONFIG: read percentage from data attribute ----
+      const block = document.getElementById('buildPercentBlock');
+      let percent = parseInt(block.getAttribute('data-build-percent'), 10);
+      if (isNaN(percent) || percent < 0) percent = 0;
+      if (percent > 100) percent = 100;
+
+      // Update the displayed value
+      document.getElementById('buildPercentValue').textContent = percent + '%';
+
+      // ---- Canvas setup ----
+      const canvas = document.getElementById('buildCanvas');
+      const ctx = canvas.getContext('2d');
+      // Internal resolution (pixel art)
+      const W = 200;
+      const H = 140;
+
+      // ---- Helper: draw a pixel-art Steve ----
+      // Steve is drawn in a 2x scale on the canvas using 4x4 pixel blocks.
+      // Base position: feet at y = 120
+      function drawSteve(x, y, pose) {
+        // x, y = bottom-center of Steve (feet)
+        const s = 3; // pixel size multiplier for chunky look
+
+        // Colors
+        const skin = '#c69c6d';
+        const skinLight = '#e0b88a';
+        const shirt = '#3b8ec2';
+        const pants = '#2c3e6b';
+        const shoes = '#4a4a4a';
+        const eyes = '#ffffff';
+        const pupil = '#1e1e1e';
+        const hair = '#3b2a1a';
+
+        // Base positions relative to (x,y) as bottom-center
+        // Head: 10x10 pixels, body 8x12, arms 3x8, legs 4x10
+        // We'll draw with s scaling
+
+        if (pose === 'thinking') {
+          // Standing, one arm to chin (thinking)
+          // Head
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          // Hair
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          // Eyes
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          // Pupils
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          // Mouth (slight frown for thinking)
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          // Body
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          // Legs
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          // Shoes
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Left arm (down)
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 6*s, y - 16*s, 2*s, 8*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 6*s, y - 10*s, 2*s, 2*s);
+          // Right arm (raised to chin - thinking)
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x + 4*s, y - 16*s, 2*s, 5*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x + 4*s, y - 12*s, 2*s, 3*s);
+        } else if (pose === 'placing') {
+          // Steve placing a block with right arm extended
+          // Head
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          // Body
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          // Legs
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Left arm down
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 6*s, y - 16*s, 2*s, 8*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 6*s, y - 10*s, 2*s, 2*s);
+          // Right arm extended forward
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x + 4*s, y - 16*s, 4*s, 3*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x + 8*s, y - 16*s, 2*s, 3*s);
+          // Block being placed (small square at hand)
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(x + 10*s, y - 18*s, 5*s, 5*s);
+          // Block highlight
+          ctx.fillStyle = '#a07d5c';
+          ctx.fillRect(x + 11*s, y - 17*s, 3*s, 3*s);
+        } else if (pose === 'pillar') {
+          // Steve building a pillar (arm up)
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Left arm down
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 6*s, y - 16*s, 2*s, 8*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 6*s, y - 10*s, 2*s, 2*s);
+          // Right arm up (holding block above head)
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x + 4*s, y - 22*s, 2*s, 6*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          // Block above
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(x + 5*s, y - 32*s, 5*s, 5*s);
+        } else if (pose === 'walls') {
+          // Steve placing wall blocks at waist level
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Both arms forward
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 7*s, y - 14*s, 3*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 14*s, 3*s, 4*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 9*s, y - 14*s, 2*s, 3*s);
+          ctx.fillRect(x + 7*s, y - 14*s, 2*s, 3*s);
+          // Wall blocks
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(x - 12*s, y - 18*s, 5*s, 5*s);
+          ctx.fillRect(x + 10*s, y - 18*s, 5*s, 5*s);
+        } else if (pose === 'door') {
+          // Steve adding door and glass
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Right arm holding door
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x + 4*s, y - 14*s, 3*s, 5*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x + 7*s, y - 14*s, 2*s, 3*s);
+          // Door (wooden)
+          ctx.fillStyle = '#a0724a';
+          ctx.fillRect(x + 10*s, y - 20*s, 7*s, 12*s);
+          ctx.fillStyle = '#7a5432';
+          ctx.fillRect(x + 11*s, y - 19*s, 5*s, 10*s);
+          // Window (glass)
+          ctx.fillStyle = '#a8d8f0';
+          ctx.fillRect(x - 16*s, y - 24*s, 6*s, 6*s);
+          ctx.strokeStyle = '#5a8aaa';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x - 16*s, y - 24*s, 6*s, 6*s);
+        } else if (pose === 'roof') {
+          // Steve placing roof (arms up)
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Both arms up
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 7*s, y - 22*s, 2*s, 6*s);
+          ctx.fillRect(x + 5*s, y - 22*s, 2*s, 6*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 7*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 5*s, y - 26*s, 2*s, 4*s);
+          // Roof pieces
+          ctx.fillStyle = '#b03a2e';
+          ctx.fillRect(x - 18*s, y - 32*s, 36*s, 6*s);
+          ctx.fillStyle = '#8b2a1e';
+          ctx.fillRect(x - 16*s, y - 34*s, 32*s, 3*s);
+        } else if (pose === 'flowers') {
+          // Steve planting flowers (arms down, bending slightly)
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          ctx.fillStyle = eyes;
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = pupil;
+          ctx.fillRect(x - 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 22*s, 1*s, 1*s);
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 1*s, y - 18*s, 2*s, 1*s);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Arms reaching down to plant
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 7*s, y - 12*s, 2*s, 6*s);
+          ctx.fillRect(x + 5*s, y - 12*s, 2*s, 6*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 7*s, y - 8*s, 2*s, 2*s);
+          ctx.fillRect(x + 5*s, y - 8*s, 2*s, 2*s);
+          // Flowers
+          ctx.fillStyle = '#ff6b6b';
+          ctx.fillRect(x - 14*s, y - 6*s, 4*s, 4*s);
+          ctx.fillStyle = '#ffd93d';
+          ctx.fillRect(x - 13*s, y - 5*s, 2*s, 2*s);
+          ctx.fillStyle = '#6bcb77';
+          ctx.fillRect(x - 12*s, y - 2*s, 1*s, 3*s);
+
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(x + 10*s, y - 6*s, 4*s, 4*s);
+          ctx.fillStyle = '#ffd93d';
+          ctx.fillRect(x + 11*s, y - 5*s, 2*s, 2*s);
+          ctx.fillStyle = '#6bcb77';
+          ctx.fillRect(x + 12*s, y - 2*s, 1*s, 3*s);
+        } else if (pose === 'happy') {
+          // Steve happy, arms up in celebration
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 5*s, y - 26*s, 10*s, 10*s);
+          ctx.fillStyle = hair;
+          ctx.fillRect(x - 6*s, y - 28*s, 12*s, 4*s);
+          ctx.fillRect(x - 6*s, y - 26*s, 2*s, 4*s);
+          ctx.fillRect(x + 4*s, y - 26*s, 2*s, 4*s);
+          // Happy eyes (curved)
+          ctx.fillStyle = '#1e1e1e';
+          ctx.fillRect(x - 3*s, y - 22*s, 2*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 22*s, 2*s, 2*s);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x - 2*s, y - 21*s, 1*s, 1*s);
+          ctx.fillRect(x + 2*s, y - 21*s, 1*s, 1*s);
+          // Big smile
+          ctx.fillStyle = '#8b5e3c';
+          ctx.fillRect(x - 2*s, y - 18*s, 4*s, 1*s);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(x - 1*s, y - 17*s, 2*s, 1*s);
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 4*s, y - 16*s, 8*s, 10*s);
+          ctx.fillStyle = pants;
+          ctx.fillRect(x - 4*s, y - 6*s, 3*s, 6*s);
+          ctx.fillRect(x + 1*s, y - 6*s, 3*s, 6*s);
+          ctx.fillStyle = shoes;
+          ctx.fillRect(x - 4*s, y - 1*s, 3*s, 2*s);
+          ctx.fillRect(x + 1*s, y - 1*s, 3*s, 2*s);
+          // Both arms raised high
+          ctx.fillStyle = shirt;
+          ctx.fillRect(x - 7*s, y - 24*s, 2*s, 8*s);
+          ctx.fillRect(x + 5*s, y - 24*s, 2*s, 8*s);
+          ctx.fillStyle = skin;
+          ctx.fillRect(x - 7*s, y - 28*s, 2*s, 4*s);
+          ctx.fillRect(x + 5*s, y - 28*s, 2*s, 4*s);
+        }
+      }
+
+      // ---- House drawing based on stage ----
+      function drawHouse(stage) {
+        const bx = 50; // house base x
+        const by = 100; // house base y (ground)
+        const blockW = 8;
+        const blockH = 8;
+
+        // Ground line
+        ctx.fillStyle = '#7cb342';
+        ctx.fillRect(0, 120, W, 20);
+        ctx.fillStyle = '#5a8a2e';
+        ctx.fillRect(0, 122, W, 2);
+
+        // Always draw foundation if percent > 0
+        if (percent > 0) {
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx - 20, by - 4, 80, 8);
+        }
+
+        // Stage: 10+ -> one block at a time
+        if (stage === 'placing') {
+          // Single block being placed
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx + 8, by - 20, blockW, blockH);
+          ctx.fillStyle = '#a07d5c';
+          ctx.fillRect(bx + 9, by - 19, blockW - 2, blockH - 2);
+        }
+
+        // Stage: 25+ -> pillars
+        if (stage === 'pillar') {
+          // Two pillars
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx, by - 40, blockW, blockH * 4);
+          ctx.fillRect(bx + 40, by - 40, blockW, blockH * 4);
+          // Highlights
+          ctx.fillStyle = '#a07d5c';
+          ctx.fillRect(bx + 1, by - 39, blockW - 2, blockH * 4 - 2);
+          ctx.fillRect(bx + 41, by - 39, blockW - 2, blockH * 4 - 2);
+        }
+
+        // Stage: 50+ -> walls
+        if (stage === 'walls') {
+          // Left and right walls
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx, by - 40, blockW, blockH * 4);
+          ctx.fillRect(bx + 40, by - 40, blockW, blockH * 4);
+          // Back wall (lower)
+          ctx.fillStyle = '#9b7b5b';
+          ctx.fillRect(bx + blockW, by - 32, 32, 24);
+          // Wall texture
+          ctx.fillStyle = '#7a5b3b';
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 3; j++) {
+              ctx.fillRect(bx + blockW + 1 + i * 8, by - 31 + j * 8, 6, 6);
+            }
+          }
+        }
+
+        // Stage: 60+ -> door and glass
+        if (stage === 'door') {
+          // Ensure walls + pillars are drawn
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx, by - 40, blockW, blockH * 4);
+          ctx.fillRect(bx + 40, by - 40, blockW, blockH * 4);
+          ctx.fillStyle = '#9b7b5b';
+          ctx.fillRect(bx + blockW, by - 32, 32, 24);
+          // Door
+          ctx.fillStyle = '#a0724a';
+          ctx.fillRect(bx + 14, by - 28, 12, 20);
+          ctx.fillStyle = '#7a5432';
+          ctx.fillRect(bx + 15, by - 27, 10, 18);
+          // Door handle
+          ctx.fillStyle = '#d4a017';
+          ctx.fillRect(bx + 23, by - 18, 2, 2);
+          // Window
+          ctx.fillStyle = '#a8d8f0';
+          ctx.fillRect(bx + 30, by - 32, 8, 8);
+          ctx.strokeStyle = '#5a8aaa';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx + 30, by - 32, 8, 8);
+          // Window cross
+          ctx.beginPath();
+          ctx.moveTo(bx + 34, by - 32);
+          ctx.lineTo(bx + 34, by - 24);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(bx + 30, by - 28);
+          ctx.lineTo(bx + 38, by - 28);
+          ctx.stroke();
+        }
+
+        // Stage: 80+ -> roof
+        if (stage === 'roof') {
+          // Draw walls, door, window
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx, by - 40, blockW, blockH * 4);
+          ctx.fillRect(bx + 40, by - 40, blockW, blockH * 4);
+          ctx.fillStyle = '#9b7b5b';
+          ctx.fillRect(bx + blockW, by - 32, 32, 24);
+          ctx.fillStyle = '#a0724a';
+          ctx.fillRect(bx + 14, by - 28, 12, 20);
+          ctx.fillStyle = '#7a5432';
+          ctx.fillRect(bx + 15, by - 27, 10, 18);
+          ctx.fillStyle = '#a8d8f0';
+          ctx.fillRect(bx + 30, by - 32, 8, 8);
+          // Roof (triangular)
+          ctx.fillStyle = '#b03a2e';
+          ctx.beginPath();
+          ctx.moveTo(bx - 12, by - 40);
+          ctx.lineTo(bx + 28, by - 56);
+          ctx.lineTo(bx + 68, by - 40);
+          ctx.closePath();
+          ctx.fill();
+          // Roof highlights
+          ctx.fillStyle = '#c44a3a';
+          ctx.beginPath();
+          ctx.moveTo(bx - 8, by - 42);
+          ctx.lineTo(bx + 28, by - 54);
+          ctx.lineTo(bx + 64, by - 42);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Stage: 90+ -> flowers outside
+        if (stage === 'flowers') {
+          // Draw house with roof
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx, by - 40, blockW, blockH * 4);
+          ctx.fillRect(bx + 40, by - 40, blockW, blockH * 4);
+          ctx.fillStyle = '#9b7b5b';
+          ctx.fillRect(bx + blockW, by - 32, 32, 24);
+          ctx.fillStyle = '#a0724a';
+          ctx.fillRect(bx + 14, by - 28, 12, 20);
+          ctx.fillStyle = '#7a5432';
+          ctx.fillRect(bx + 15, by - 27, 10, 18);
+          ctx.fillStyle = '#a8d8f0';
+          ctx.fillRect(bx + 30, by - 32, 8, 8);
+          ctx.fillStyle = '#b03a2e';
+          ctx.beginPath();
+          ctx.moveTo(bx - 12, by - 40);
+          ctx.lineTo(bx + 28, by - 56);
+          ctx.lineTo(bx + 68, by - 40);
+          ctx.closePath();
+          ctx.fill();
+          // Flowers
+          ctx.fillStyle = '#ff6b6b';
+          ctx.fillRect(bx - 20, by - 2, 6, 6);
+          ctx.fillStyle = '#ffd93d';
+          ctx.fillRect(bx - 18, by - 1, 2, 2);
+          ctx.fillStyle = '#6bcb77';
+          ctx.fillRect(bx - 17, by + 2, 1, 4);
+
+          ctx.fillStyle = '#c084fc';
+          ctx.fillRect(bx + 60, by - 2, 6, 6);
+          ctx.fillStyle = '#ffd93d';
+          ctx.fillRect(bx + 62, by - 1, 2, 2);
+          ctx.fillStyle = '#6bcb77';
+          ctx.fillRect(bx + 63, by + 2, 1, 4);
+
+          ctx.fillStyle = '#ff6b6b';
+          ctx.fillRect(bx - 10, by + 6, 5, 5);
+          ctx.fillStyle = '#6bcb77';
+          ctx.fillRect(bx - 8, by + 9, 1, 3);
+        }
+
+        // Stage: 100 -> full house + flowers + happy Steve
+        if (stage === 'happy') {
+          // Full house
+          ctx.fillStyle = '#8b6b4b';
+          ctx.fillRect(bx, by - 40, blockW, blockH * 4);
+          ctx.fillRect(bx + 40, by - 40, blockW, blockH * 4);
+          ctx.fillStyle = '#9b7b5b';
+          ctx.fillRect(bx + blockW, by - 32, 32, 24);
+          ctx.fillStyle = '#a0724a';
+          ctx.fillRect(bx + 14, by - 28, 12, 20);
+          ctx.fillStyle = '#7a5432';
+          ctx.fillRect(bx + 15, by - 27, 10, 18);
+          ctx.fillStyle = '#d4a017';
+          ctx.fillRect(bx + 23, by - 18, 2, 2);
+          ctx.fillStyle = '#a8d8f0';
+          ctx.fillRect(bx + 30, by - 32, 8, 8);
+          ctx.strokeStyle = '#5a8aaa';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx + 30, by - 32, 8, 8);
+          ctx.beginPath();
+          ctx.moveTo(bx + 34, by - 32);
+          ctx.lineTo(bx + 34, by - 24);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(bx + 30, by - 28);
+          ctx.lineTo(bx + 38, by - 28);
+          ctx.stroke();
+          // Roof
+          ctx.fillStyle = '#b03a2e';
+          ctx.beginPath();
+          ctx.moveTo(bx - 12, by - 40);
+          ctx.lineTo(bx + 28, by - 56);
+          ctx.lineTo(bx + 68, by - 40);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#c44a3a';
+          ctx.beginPath();
+          ctx.moveTo(bx - 8, by - 42);
+          ctx.lineTo(bx + 28, by - 54);
+          ctx.lineTo(bx + 64, by - 42);
+          ctx.closePath();
+          ctx.fill();
+          // Flowers everywhere
+          for (let f = 0; f < 5; f++) {
+            const fx = bx - 25 + f * 20;
+            ctx.fillStyle = ['#ff6b6b', '#ffd93d', '#c084fc', '#ff6b6b', '#6bcb77'][f];
+            ctx.fillRect(fx, by + 2 + (f % 3) * 4, 5, 5);
+            ctx.fillStyle = '#ffd93d';
+            ctx.fillRect(fx + 2, by + 4 + (f % 3) * 4, 2, 2);
+            ctx.fillStyle = '#6bcb77';
+            ctx.fillRect(fx + 2, by + 7 + (f % 3) * 4, 1, 3);
+          }
+        }
+      }
+
+      // ---- Determine stage from percent ----
+      function getStage(p) {
+        if (p >= 100) return 'happy';
+        if (p >= 90) return 'flowers';
+        if (p >= 80) return 'roof';
+        if (p >= 60) return 'door';
+        if (p >= 50) return 'walls';
+        if (p >= 25) return 'pillar';
+        if (p >= 10) return 'placing';
+        return 'thinking';
+      }
+
+      const stage = getStage(percent);
+      // Update description text
+      const descEl = block.querySelector('div[style*="font-size: 0.75rem"]');
+      const descriptions = {
+        thinking: 'Steve is thinking about the build...',
+        placing: 'Steve is placing blocks one by one...',
+        pillar: 'Steve is adding pillars for the house...',
+        walls: 'Steve is building the walls...',
+        door: 'Steve is adding a door and glass window...',
+        roof: 'Steve is constructing the roof...',
+        flowers: 'Steve is planting flowers around the house...',
+        happy: 'Steve is happy with the finished house! 🎉'
+      };
+      if (descEl) descEl.textContent = descriptions[stage] || 'Steve is working...';
+
+      // ---- Animation loop ----
+      let frame = 0;
+      function animate() {
+        ctx.clearRect(0, 0, W, H);
+        // Draw sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+        skyGrad.addColorStop(0, '#87ceeb');
+        skyGrad.addColorStop(1, '#e0f0ff');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, W, H);
+        // Sun
+        ctx.fillStyle = '#ffd93d';
+        ctx.beginPath();
+        ctx.arc(170, 25, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw house (depends on stage)
+        drawHouse(stage);
+
+        // Draw Steve with a slight bob animation
+        const bob = Math.sin(frame * 0.1) * 1.5;
+        const steveX = stage === 'happy' ? 130 : 130;
+        const steveY = 120 + bob;
+        drawSteve(steveX, steveY, stage);
+
+        // Additional floating particles for 'happy' stage
+        if (stage === 'happy') {
+          ctx.fillStyle = '#ffd93d';
+          for (let i = 0; i < 6; i++) {
+            const px = 50 + i * 20 + Math.sin(frame * 0.05 + i) * 5;
+            const py = 20 + Math.cos(frame * 0.07 + i) * 10;
+            ctx.fillRect(px, py, 3, 3);
+          }
+        }
+
+        frame++;
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+  </script>
   <!-- ========================================================= -->
+  <!-- END BUILD PERCENTAGE BLOCK (removable)                    -->
+  <!-- ========================================================= -->
+
 
   <h1>Updates</h1>
 
@@ -307,6 +995,8 @@
     <span class="tag">Optimizations</span>
     <span>Added aggressive optimizations & improved networking stack.</span>
   </div>
+
+
 
   <!-- PASTE NEXT ONE HERE -->
 
