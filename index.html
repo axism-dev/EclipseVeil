@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EclipseVeil — Updates</title>
+  <!-- Minecraft Pixel Font -->
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -31,6 +33,41 @@
       width: 100%;
       height: auto;
       display: block;
+    }
+
+    /* ========================================================= */
+    /* MINECRAFT % BUILT WIDGET STYLES                           */
+    /* ========================================================= */
+    .mc-progress-wrap {
+      margin: 0 auto 1.75rem auto;
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .mc-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #15803d;
+      margin-bottom: 0.55rem;
+      text-shadow: 1px 1px 0 #dcfce7;
+    }
+
+    .mc-progress-bar {
+      width: 100%;
+      height: 18px;
+      background: #1a2e1a;
+      border: 3px solid #14532d;
+      box-sizing: border-box;
+      padding: 2px;
+      box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .mc-progress-fill {
+      height: 100%;
+      background: #22c55e;
+      box-shadow: inset 0 3px 0 #4ade80, inset 0 -3px 0 #16a34a;
+      transition: width 0.3s ease;
     }
 
     h1 {
@@ -97,7 +134,7 @@
       box-shadow: inset 0 -3px 0 #cfe5fc;
       border-radius: 4px;
       padding: 0.5rem 0.85rem;
-      margin: 0 auto 1.75rem auto;
+      margin: 0 auto 1.25rem auto;
       font-family: monospace;
       font-size: 0.85rem;
       font-weight: 700;
@@ -214,6 +251,23 @@
   <!-- END TEMPORARY 2027 SNOW EVENT BLOCK                       -->
   <!-- ========================================================= -->
 
+  <!-- ========================================================= -->
+  <!-- % BUILT PROGRESS BAR                                      -->
+  <!-- HOW TO UPDATE:                                            -->
+  <!-- 1. Change the number in "35%" inside <span id="buildPct">  -->
+  <!-- 2. Change "width: 35%;" on #buildFill to match it         -->
+  <!-- ========================================================= -->
+  <div class="mc-progress-wrap">
+    <div class="mc-progress-header">
+      <span>SERVER PROGRESS</span>
+      <span id="buildPct">35% BUILT</span>
+    </div>
+    <div class="mc-progress-bar">
+      <div id="buildFill" class="mc-progress-fill" style="width: 35%;"></div>
+    </div>
+  </div>
+  <!-- ========================================================= -->
+
   <h1>Updates</h1>
 
   <!-- ADD NEW UPDATES AT THE BOTTOM OF THIS LIST -->
@@ -253,8 +307,6 @@
     <span class="tag">Optimizations</span>
     <span>Added aggressive optimizations & improved networking stack.</span>
   </div>
-
-
 
   <!-- PASTE NEXT ONE HERE -->
 
