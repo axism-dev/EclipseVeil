@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EclipseVeil — Updates</title>
+  <title>EclipseVeil</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -32,7 +32,40 @@
       display: block;
     }
 
-    /* --- UPDATES HEADER ROW (with build art) --- */
+    /* ===== TABS ===== */
+    .tabs {
+      display: flex;
+      gap: 0.25rem;
+      border-bottom: 2px solid #e2e8f0;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      font-family: monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: transparent;
+      border: none;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      color: #64748b;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn:hover { color: #334155; }
+    .tab-btn.active {
+      color: #0f172a;
+      border-bottom-color: #3b82f6;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== UPDATES HEADER (with build art) ===== */
     .updates-header {
       display: flex;
       align-items: center;
@@ -51,7 +84,7 @@
       padding: 0;
     }
 
-    /* --- BUILD ART BLOCK (removable) --- */
+    /* ===== BUILD ART BLOCK (removable) ===== */
     .build-art {
       display: flex;
       align-items: center;
@@ -113,6 +146,59 @@
       text-align: center;
       font-size: 0.82rem;
       color: #777;
+    }
+
+    /* ===== STATUS TAB STYLES ===== */
+    .mc-font {
+      font-family: 'Courier New', monospace;
+      image-rendering: pixelated;
+      -webkit-font-smoothing: none;
+      letter-spacing: 0.5px;
+    }
+
+    .status-card {
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+      background: #f8fafc;
+    }
+
+    .status-line1 {
+      font-family: 'Courier New', monospace;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+      image-rendering: pixelated;
+    }
+
+    .status-line2 {
+      font-family: 'Courier New', monospace;
+      font-size: 0.9rem;
+      color: #475569;
+      letter-spacing: 0.5px;
+      image-rendering: pixelated;
+    }
+
+    .status-online .status-line1 { color: #16a34a; }
+    .status-offline .status-line1 { color: #dc2626; }
+    .status-maintenance .status-line1 { color: #d97706; }
+    .status-building .status-line1 { color: #2563eb; }
+
+    .player-count {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #0f172a;
+      background: #e2e8f0;
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 0.35rem;
+      image-rendering: pixelated;
     }
   </style>
 </head>
@@ -249,347 +335,351 @@
   <!-- ========================================================= -->
 
   <!-- ========================================================= -->
-  <!-- BUILD ART BLOCK — delete everything between these markers -->
-  <!-- to remove the mini animation + % badge next to "Updates"  -->
-  <!-- Change data-build-percent to update the % and the stage.  -->
-  <!-- Stages: 0 thinking · 10+ block · 25+ pillars · 50+ walls  -->
-  <!-- 60+ door/glass · 80+ roof · 90+ flowers · 100 happy       -->
+  <!-- TABS NAVIGATION                                           -->
+  <!-- To remove a tab: delete its button below and its matching -->
+  <!-- .tab-panel div further down.                              -->
   <!-- ========================================================= -->
-  <div class="updates-header">
-    <h1>Updates</h1>
-    <div class="build-art" id="buildArt" data-build-percent="60">
-      <canvas id="buildMiniCanvas" width="64" height="64"></canvas>
-      <span class="pct" id="buildMiniPct">60%</span>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="updates">Updates</button>
+    <button class="tab-btn" data-tab="status">Status</button>
+  </div>
+
+  <!-- ===== TAB: UPDATES ===== -->
+  <div class="tab-panel active" id="tab-updates">
+
+    <!-- ========================================================= -->
+    <!-- BUILD ART BLOCK — delete between these markers to remove  -->
+    <!-- the mini animation + % badge next to "Updates".           -->
+    <!-- Change data-build-percent to update the % and the stage.  -->
+    <!-- Stages: 0 thinking · 10+ block · 25+ pillars · 50+ walls  -->
+    <!-- 60+ door/glass · 80+ roof · 90+ flowers · 100 happy       -->
+    <!-- ========================================================= -->
+    <div class="updates-header">
+      <h1>Updates</h1>
+      <div class="build-art" id="buildArt" data-build-percent="60">
+        <canvas id="buildMiniCanvas" width="64" height="64"></canvas>
+        <span class="pct" id="buildMiniPct">60%</span>
+      </div>
+    </div>
+    <script>
+      (function() {
+        const root = document.getElementById('buildArt');
+        let pct = parseInt(root.getAttribute('data-build-percent'), 10);
+        if (isNaN(pct)) pct = 0;
+        pct = Math.max(0, Math.min(100, pct));
+        document.getElementById('buildMiniPct').textContent = pct + '%';
+
+        const cv = document.getElementById('buildMiniCanvas');
+        const ctx = cv.getContext('2d');
+        const C = 4;
+        const cell = (x, y, w, h, color) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(x * C, y * C, w * C, h * C);
+        };
+
+        const SKIN = '#c69c6d', SKIN_D = '#a87d50';
+        const HAIR = '#3b2a1a', SHIRT = '#3b8ec2', PANTS = '#2c3e6b';
+        const SHOE = '#4a4a4a', EYE = '#1e1e1e';
+        const WOOD = '#8b6b4b', WOOD_L = '#a07d5c', WOOD_D = '#6f5237';
+        const ROOF = '#b03a2e', ROOF_L = '#c44a3a';
+        const GLASS = '#a8d8f0', GLASS_D = '#5a8aaa';
+        const GRASS = '#7cb342', GRASS_D = '#5a8a2e';
+        const FLOWER1 = '#ff6b6b', FLOWER2 = '#ffd93d', STEM = '#6bcb77';
+        const FLOWER3 = '#c084fc';
+
+        function stageFor(p) {
+          if (p >= 100) return 'happy';
+          if (p >= 90) return 'flowers';
+          if (p >= 80) return 'roof';
+          if (p >= 60) return 'door';
+          if (p >= 50) return 'walls';
+          if (p >= 25) return 'pillar';
+          if (p >= 10) return 'placing';
+          return 'thinking';
+        }
+        const stage = stageFor(pct);
+
+        function drawSteve(pose, t) {
+          const bob = Math.floor(Math.sin(t * 0.15) * 0.5);
+          const baseY = 13 + bob;
+          const sx = 8;
+
+          const hy = baseY - 11;
+          cell(sx - 2, hy, 4, 4, SKIN);
+          cell(sx - 2, hy - 1, 4, 1, HAIR);
+          cell(sx - 2, hy, 1, 1, HAIR);
+          cell(sx + 1, hy, 1, 1, HAIR);
+          cell(sx - 1, hy + 1, 1, 1, EYE);
+          cell(sx + 1, hy + 1, 1, 1, EYE);
+          cell(sx - 1, hy + 3, 2, 1, SKIN_D);
+
+          if (pose === 'happy') {
+            cell(sx - 1, hy + 2, 1, 1, EYE);
+            cell(sx, hy + 3, 1, 1, EYE);
+            cell(sx + 1, hy + 2, 1, 1, EYE);
+          }
+
+          const by = baseY - 7;
+          cell(sx - 2, by, 4, 5, SHIRT);
+          cell(sx - 2, by + 5, 2, 3, PANTS);
+          cell(sx, by + 5, 2, 3, PANTS);
+          cell(sx - 2, by + 8, 2, 1, SHOE);
+          cell(sx, by + 8, 2, 1, SHOE);
+
+          if (pose === 'thinking') {
+            cell(sx - 3, by, 1, 3, SHIRT);
+            cell(sx - 3, by + 3, 1, 1, SKIN);
+            cell(sx + 3, by, 1, 2, SHIRT);
+            cell(sx + 3, by + 2, 1, 1, SKIN);
+            cell(sx + 2, by + 2, 1, 1, SKIN);
+            cell(sx + 4, hy - 2 + Math.floor(Math.sin(t*0.2)*0.5), 1, 1, '#cbd5e1');
+            cell(sx + 5, hy - 3 + Math.floor(Math.sin(t*0.2+1)*0.5), 1, 1, '#e2e8f0');
+          } else if (pose === 'placing') {
+            cell(sx - 3, by, 1, 3, SHIRT);
+            cell(sx - 3, by + 3, 1, 1, SKIN);
+            const ext = (Math.floor(t / 10) % 2) === 0 ? 2 : 3;
+            cell(sx + 3, by, ext, 1, SHIRT);
+            cell(sx + 3 + ext, by, 1, 1, SKIN);
+            if ((Math.floor(t / 10) % 2) === 0) {
+              cell(sx + 3 + ext + 1, by - 1, 2, 2, WOOD);
+              cell(sx + 3 + ext + 2, by - 1, 1, 1, WOOD_L);
+            }
+          } else if (pose === 'pillar') {
+            cell(sx - 3, by, 1, 3, SHIRT);
+            cell(sx - 3, by + 3, 1, 1, SKIN);
+            cell(sx + 3, by - 2, 1, 3, SHIRT);
+            cell(sx + 3, by - 3, 1, 1, SKIN);
+            const bobUp = (Math.floor(t / 8) % 2) === 0 ? 0 : 1;
+            cell(sx + 3, by - 6 - bobUp, 2, 2, WOOD);
+            cell(sx + 4, by - 6 - bobUp, 1, 1, WOOD_L);
+          } else if (pose === 'walls') {
+            const shift = (Math.floor(t / 12) % 2) === 0 ? 0 : 1;
+            cell(sx - 3, by + 1, 1, 1, SHIRT);
+            cell(sx - 4 - shift, by + 1, 1, 1, SKIN);
+            cell(sx + 3, by + 1, 1, 1, SHIRT);
+            cell(sx + 4 + shift, by + 1, 1, 1, SKIN);
+            cell(sx - 6, by, 2, 2, WOOD);
+            cell(sx + 5, by, 2, 2, WOOD);
+          } else if (pose === 'door') {
+            cell(sx - 3, by, 1, 3, SHIRT);
+            cell(sx - 3, by + 3, 1, 1, SKIN);
+            cell(sx + 3, by + 1, 1, 1, SHIRT);
+            cell(sx + 4, by + 1, 1, 1, SKIN);
+            cell(sx + 5, by - 1, 2, 4, WOOD);
+            cell(sx + 5, by + 1, 1, 1, WOOD_D);
+            cell(sx - 6, by - 2, 2, 2, GLASS);
+            cell(sx - 6, by - 2, 1, 1, GLASS_D);
+          } else if (pose === 'roof') {
+            cell(sx - 3, by - 2, 1, 3, SHIRT);
+            cell(sx - 3, by - 3, 1, 1, SKIN);
+            cell(sx + 3, by - 2, 1, 3, SHIRT);
+            cell(sx + 3, by - 3, 1, 1, SKIN);
+            const shift = (Math.floor(t / 10) % 2) === 0 ? 0 : 1;
+            cell(sx - 5, by - 6 - shift, 4, 1, ROOF);
+            cell(sx + 1, by - 6 - shift, 4, 1, ROOF);
+            cell(sx - 3, by - 7 - shift, 6, 1, ROOF_L);
+          } else if (pose === 'flowers') {
+            cell(sx - 3, by, 1, 3, SHIRT);
+            cell(sx - 3, by + 3, 1, 1, SKIN);
+            cell(sx + 3, by, 1, 3, SHIRT);
+            cell(sx + 3, by + 3, 1, 1, SKIN);
+            cell(sx - 6, baseY, 2, 1, STEM);
+            cell(sx - 6, baseY - 1, 2, 1, FLOWER1);
+            cell(sx - 5, baseY - 1, 1, 1, FLOWER2);
+            cell(sx + 4, baseY, 2, 1, STEM);
+            cell(sx + 4, baseY - 1, 2, 1, FLOWER3);
+            cell(sx + 5, baseY - 1, 1, 1, FLOWER2);
+          } else if (pose === 'happy') {
+            cell(sx - 3, by - 3, 1, 3, SHIRT);
+            cell(sx - 3, by - 4, 1, 1, SKIN);
+            cell(sx + 3, by - 3, 1, 3, SHIRT);
+            cell(sx + 3, by - 4, 1, 1, SKIN);
+            const sp = (Math.floor(t / 6) % 3);
+            cell(sx - 6, hy - 2 + sp, 1, 1, FLOWER2);
+            cell(sx + 5, hy - 3 + (sp % 2), 1, 1, FLOWER1);
+            cell(sx - 4, hy - 4 + (sp % 2), 1, 1, FLOWER3);
+          }
+        }
+
+        function drawHouse(pose, t) {
+          cell(0, 14, 16, 2, GRASS);
+          cell(0, 14, 16, 1, GRASS_D);
+
+          if (pct > 0) {
+            cell(3, 13, 10, 1, WOOD_D);
+          }
+
+          if (pose === 'placing') {
+            const bob = (Math.floor(t / 10) % 2) === 0 ? 0 : 1;
+            cell(10, 10 - bob, 2, 2, WOOD);
+            cell(11, 10 - bob, 1, 1, WOOD_L);
+          }
+          if (pose === 'pillar') {
+            cell(3, 7, 1, 6, WOOD);
+            cell(12, 7, 1, 6, WOOD);
+            cell(3, 7, 1, 1, WOOD_L);
+            cell(12, 7, 1, 1, WOOD_L);
+          }
+          if (pose === 'walls') {
+            cell(3, 7, 1, 6, WOOD);
+            cell(12, 7, 1, 6, WOOD);
+            cell(4, 8, 8, 5, WOOD_L);
+            cell(5, 9, 2, 1, WOOD);
+            cell(9, 10, 2, 1, WOOD);
+            cell(6, 11, 2, 1, WOOD);
+          }
+          if (pose === 'door') {
+            cell(3, 7, 1, 6, WOOD);
+            cell(12, 7, 1, 6, WOOD);
+            cell(4, 8, 8, 5, WOOD_L);
+            cell(6, 8, 2, 5, WOOD);
+            cell(7, 11, 1, 1, WOOD_D);
+            cell(9, 8, 2, 2, GLASS);
+            cell(9, 8, 1, 1, GLASS_D);
+          }
+          if (pose === 'roof') {
+            cell(3, 7, 1, 6, WOOD);
+            cell(12, 7, 1, 6, WOOD);
+            cell(4, 8, 8, 5, WOOD_L);
+            cell(6, 8, 2, 5, WOOD);
+            cell(9, 8, 2, 2, GLASS);
+            cell(2, 6, 12, 1, ROOF);
+            cell(3, 5, 10, 1, ROOF_L);
+            cell(5, 4, 6, 1, ROOF);
+          }
+          if (pose === 'flowers') {
+            cell(3, 7, 1, 6, WOOD);
+            cell(12, 7, 1, 6, WOOD);
+            cell(4, 8, 8, 5, WOOD_L);
+            cell(6, 8, 2, 5, WOOD);
+            cell(9, 8, 2, 2, GLASS);
+            cell(2, 6, 12, 1, ROOF);
+            cell(3, 5, 10, 1, ROOF_L);
+            cell(5, 4, 6, 1, ROOF);
+            cell(0, 13, 2, 1, STEM);
+            cell(0, 12, 2, 1, FLOWER1);
+            cell(14, 13, 2, 1, STEM);
+            cell(14, 12, 2, 1, FLOWER3);
+            cell(1, 12, 1, 1, FLOWER2);
+            cell(15, 12, 1, 1, FLOWER2);
+          }
+          if (pose === 'happy') {
+            cell(3, 7, 1, 6, WOOD);
+            cell(12, 7, 1, 6, WOOD);
+            cell(4, 8, 8, 5, WOOD_L);
+            cell(6, 8, 2, 5, WOOD);
+            cell(7, 11, 1, 1, WOOD_D);
+            cell(9, 8, 2, 2, GLASS);
+            cell(2, 6, 12, 1, ROOF);
+            cell(3, 5, 10, 1, ROOF_L);
+            cell(5, 4, 6, 1, ROOF);
+            cell(0, 13, 2, 1, STEM);
+            cell(0, 12, 2, 1, FLOWER1);
+            cell(14, 13, 2, 1, STEM);
+            cell(14, 12, 2, 1, FLOWER3);
+            cell(2, 13, 1, 1, STEM);
+            cell(2, 12, 1, 1, FLOWER2);
+            cell(13, 13, 1, 1, STEM);
+            cell(13, 12, 1, 1, FLOWER1);
+          }
+        }
+
+        let t = 0;
+        function loop() {
+          ctx.clearRect(0, 0, 64, 64);
+          ctx.fillStyle = '#e6f3ff';
+          ctx.fillRect(0, 0, 64, 64);
+          drawHouse(stage, t);
+          drawSteve(stage, t);
+          t++;
+          requestAnimationFrame(loop);
+        }
+        loop();
+      })();
+    </script>
+    <!-- ========================================================= -->
+    <!-- END BUILD ART BLOCK                                       -->
+    <!-- ========================================================= -->
+
+    <div class="line">
+      <span class="date">2027-01-01</span>
+      <span class="tag">Initialization</span>
+      <span>Axis makes this site to update players.</span>
+    </div>
+
+    <div class="line">
+      <span class="date">2027-01-02</span>
+      <span class="tag">Stack</span>
+      <span>Changed the base software to Fabric.</span>
+    </div>
+
+    <div class="line">
+      <span class="date">2027-01-02</span>
+      <span class="tag">Optimizations</span>
+      <span>Added aggressive optimizations & improved networking stack.</span>
+    </div>
+
+    <!-- PASTE NEXT ONE HERE -->
+  </div>
+
+  <!-- ===== TAB: STATUS ===== -->
+  <!-- ========================================================= -->
+  <!-- STATUS TAB BLOCK — delete everything between the markers  -->
+  <!-- "STATUS TAB START" and "STATUS TAB END" to remove.        -->
+  <!--                                                           -->
+  <!-- Tunables (edit the data attributes on #statusCard below): -->
+  <!--   data-players : integer, number of online players        -->
+  <!--   data-status  : 0=offline · 1=online · 2=maintenance     -->
+  <!--                 3=building                                -->
+  <!-- ========================================================= -->
+  <!-- STATUS TAB START -->
+  <div class="tab-panel" id="tab-status">
+    <div class="status-card mc-font" id="statusCard"
+         data-players="37"
+         data-status="1">
+      <div class="status-line1" id="statusLine1">Online</div>
+      <div class="status-line2" id="statusLine2">Server is up and running</div>
+      <div class="player-count" id="statusPlayers">37 players online</div>
     </div>
   </div>
   <script>
     (function() {
-      const root = document.getElementById('buildArt');
-      let pct = parseInt(root.getAttribute('data-build-percent'), 10);
-      if (isNaN(pct)) pct = 0;
-      pct = Math.max(0, Math.min(100, pct));
-      document.getElementById('buildMiniPct').textContent = pct + '%';
+      const card = document.getElementById('statusCard');
+      const players = parseInt(card.getAttribute('data-players'), 10) || 0;
+      const statusNum = parseInt(card.getAttribute('data-status'), 10) || 0;
 
-      const cv = document.getElementById('buildMiniCanvas');
-      const ctx = cv.getContext('2d');
-      // 16x16 grid, 4px per cell = 64x64
-      const C = 4;
-      const cell = (x, y, w, h, color) => {
-        ctx.fillStyle = color;
-        ctx.fillRect(x * C, y * C, w * C, h * C);
+      const map = {
+        0: { line1: 'Offline',     line2: 'Server is currently offline',        cls: 'status-offline' },
+        1: { line1: 'Online',      line2: 'Server is up and running',           cls: 'status-online' },
+        2: { line1: 'Maintenance', line2: 'Server is under maintenance',        cls: 'status-maintenance' },
+        3: { line1: 'Building',    line2: 'Server is being built / updated',   cls: 'status-building' }
       };
+      const info = map[statusNum] || map[1];
 
-      // Steve colors
-      const SKIN = '#c69c6d', SKIN_D = '#a87d50';
-      const HAIR = '#3b2a1a', SHIRT = '#3b8ec2', PANTS = '#2c3e6b';
-      const SHOE = '#4a4a4a', EYE = '#1e1e1e', WHITE = '#fff';
-      const WOOD = '#8b6b4b', WOOD_L = '#a07d5c', WOOD_D = '#6f5237';
-      const ROOF = '#b03a2e', ROOF_L = '#c44a3a';
-      const GLASS = '#a8d8f0', GLASS_D = '#5a8aaa';
-      const GRASS = '#7cb342', GRASS_D = '#5a8a2e';
-      const FLOWER1 = '#ff6b6b', FLOWER2 = '#ffd93d', STEM = '#6bcb77';
-      const FLOWER3 = '#c084fc';
-
-      function stageFor(p) {
-        if (p >= 100) return 'happy';
-        if (p >= 90) return 'flowers';
-        if (p >= 80) return 'roof';
-        if (p >= 60) return 'door';
-        if (p >= 50) return 'walls';
-        if (p >= 25) return 'pillar';
-        if (p >= 10) return 'placing';
-        return 'thinking';
-      }
-      const stage = stageFor(pct);
-
-      // Draw Steve in 16x16-ish coords. Feet around y=14.
-      // pose: thinking | placing | pillar | walls | door | roof | flowers | happy
-      function drawSteve(pose, t) {
-        const bob = Math.floor(Math.sin(t * 0.15) * 0.5);
-        const baseY = 13 + bob;
-        // We'll draw Steve centered around x=8 (middle of canvas)
-        const sx = 8;
-
-        // Head (4x4) at y = baseY-11
-        const hy = baseY - 11;
-        cell(sx - 2, hy, 4, 4, SKIN);
-        // hair
-        cell(sx - 2, hy - 1, 4, 1, HAIR);
-        cell(sx - 2, hy, 1, 1, HAIR);
-        cell(sx + 1, hy, 1, 1, HAIR);
-        // eyes
-        cell(sx - 1, hy + 1, 1, 1, EYE);
-        cell(sx + 1, hy + 1, 1, 1, EYE);
-        // mouth
-        cell(sx - 1, hy + 3, 2, 1, SKIN_D);
-
-        if (pose === 'happy') {
-          // big smile
-          cell(sx - 1, hy + 2, 1, 1, EYE);
-          cell(sx, hy + 3, 1, 1, EYE);
-          cell(sx + 1, hy + 2, 1, 1, EYE);
-        }
-
-        // Body (4x5) at y = baseY-7
-        const by = baseY - 7;
-        cell(sx - 2, by, 4, 5, SHIRT);
-        // Legs
-        cell(sx - 2, by + 5, 2, 3, PANTS);
-        cell(sx, by + 5, 2, 3, PANTS);
-        // Shoes
-        cell(sx - 2, by + 8, 2, 1, SHOE);
-        cell(sx, by + 8, 2, 1, SHOE);
-
-        // Arms depend on pose
-        if (pose === 'thinking') {
-          // left arm down
-          cell(sx - 3, by, 1, 3, SHIRT);
-          cell(sx - 3, by + 3, 1, 1, SKIN);
-          // right arm up to chin
-          cell(sx + 3, by, 1, 2, SHIRT);
-          cell(sx + 3, by + 2, 1, 1, SKIN);
-          cell(sx + 2, by + 2, 1, 1, SKIN);
-          // thought bubble pixels
-          cell(sx + 4, hy - 2 + Math.floor(Math.sin(t*0.2)*0.5), 1, 1, '#cbd5e1');
-          cell(sx + 5, hy - 3 + Math.floor(Math.sin(t*0.2+1)*0.5), 1, 1, '#e2e8f0');
-        } else if (pose === 'placing') {
-          // left arm down
-          cell(sx - 3, by, 1, 3, SHIRT);
-          cell(sx - 3, by + 3, 1, 1, SKIN);
-          // right arm extended forward (to the right)
-          const ext = (Math.floor(t / 10) % 2) === 0 ? 2 : 3;
-          cell(sx + 3, by, ext, 1, SHIRT);
-          cell(sx + 3 + ext, by, 1, 1, SKIN);
-          // block in hand
-          if ((Math.floor(t / 10) % 2) === 0) {
-            cell(sx + 3 + ext + 1, by - 1, 2, 2, WOOD);
-            cell(sx + 3 + ext + 2, by - 1, 1, 1, WOOD_L);
-          }
-        } else if (pose === 'pillar') {
-          cell(sx - 3, by, 1, 3, SHIRT);
-          cell(sx - 3, by + 3, 1, 1, SKIN);
-          // right arm up
-          cell(sx + 3, by - 2, 1, 3, SHIRT);
-          cell(sx + 3, by - 3, 1, 1, SKIN);
-          // block above
-          const bobUp = (Math.floor(t / 8) % 2) === 0 ? 0 : 1;
-          cell(sx + 3, by - 6 - bobUp, 2, 2, WOOD);
-          cell(sx + 4, by - 6 - bobUp, 1, 1, WOOD_L);
-        } else if (pose === 'walls') {
-          // both arms forward
-          const shift = (Math.floor(t / 12) % 2) === 0 ? 0 : 1;
-          cell(sx - 3, by + 1, 1, 1, SHIRT);
-          cell(sx - 4 - shift, by + 1, 1, 1, SKIN);
-          cell(sx + 3, by + 1, 1, 1, SHIRT);
-          cell(sx + 4 + shift, by + 1, 1, 1, SKIN);
-          // wall blocks on both sides
-          cell(sx - 6, by, 2, 2, WOOD);
-          cell(sx + 5, by, 2, 2, WOOD);
-        } else if (pose === 'door') {
-          // right arm holding door
-          cell(sx - 3, by, 1, 3, SHIRT);
-          cell(sx - 3, by + 3, 1, 1, SKIN);
-          cell(sx + 3, by + 1, 1, 1, SHIRT);
-          cell(sx + 4, by + 1, 1, 1, SKIN);
-          // door
-          cell(sx + 5, by - 1, 2, 4, WOOD);
-          cell(sx + 5, by + 1, 1, 1, WOOD_D);
-          // glass window on left
-          cell(sx - 6, by - 2, 2, 2, GLASS);
-          cell(sx - 6, by - 2, 1, 1, GLASS_D);
-        } else if (pose === 'roof') {
-          // both arms up
-          cell(sx - 3, by - 2, 1, 3, SHIRT);
-          cell(sx - 3, by - 3, 1, 1, SKIN);
-          cell(sx + 3, by - 2, 1, 3, SHIRT);
-          cell(sx + 3, by - 3, 1, 1, SKIN);
-          // roof pieces above
-          const shift = (Math.floor(t / 10) % 2) === 0 ? 0 : 1;
-          cell(sx - 5, by - 6 - shift, 4, 1, ROOF);
-          cell(sx + 1, by - 6 - shift, 4, 1, ROOF);
-          cell(sx - 3, by - 7 - shift, 6, 1, ROOF_L);
-        } else if (pose === 'flowers') {
-          // arms down
-          cell(sx - 3, by, 1, 3, SHIRT);
-          cell(sx - 3, by + 3, 1, 1, SKIN);
-          cell(sx + 3, by, 1, 3, SHIRT);
-          cell(sx + 3, by + 3, 1, 1, SKIN);
-          // flowers on ground
-          cell(sx - 6, baseY, 2, 1, STEM);
-          cell(sx - 6, baseY - 1, 2, 1, FLOWER1);
-          cell(sx - 5, baseY - 1, 1, 1, FLOWER2);
-          cell(sx + 4, baseY, 2, 1, STEM);
-          cell(sx + 4, baseY - 1, 2, 1, FLOWER3);
-          cell(sx + 5, baseY - 1, 1, 1, FLOWER2);
-        } else if (pose === 'happy') {
-          // both arms up high
-          cell(sx - 3, by - 3, 1, 3, SHIRT);
-          cell(sx - 3, by - 4, 1, 1, SKIN);
-          cell(sx + 3, by - 3, 1, 3, SHIRT);
-          cell(sx + 3, by - 4, 1, 1, SKIN);
-          // floating sparkles
-          const sp = (Math.floor(t / 6) % 3);
-          cell(sx - 6, hy - 2 + sp, 1, 1, FLOWER2);
-          cell(sx + 5, hy - 3 + (sp % 2), 1, 1, FLOWER1);
-          cell(sx - 4, hy - 4 + (sp % 2), 1, 1, FLOWER3);
-        }
-      }
-
-      // Draw tiny house elements according to stage
-      function drawHouse(pose, t) {
-        // ground
-        cell(0, 14, 16, 2, GRASS);
-        cell(0, 14, 16, 1, GRASS_D);
-
-        // foundation always if >0
-        if (pct > 0) {
-          cell(3, 13, 10, 1, WOOD_D);
-        }
-
-        if (pose === 'placing') {
-          // one block being placed
-          const bob = (Math.floor(t / 10) % 2) === 0 ? 0 : 1;
-          cell(10, 10 - bob, 2, 2, WOOD);
-          cell(11, 10 - bob, 1, 1, WOOD_L);
-        }
-        if (pose === 'pillar') {
-          // two pillars
-          cell(3, 7, 1, 6, WOOD);
-          cell(12, 7, 1, 6, WOOD);
-          cell(3, 7, 1, 1, WOOD_L);
-          cell(12, 7, 1, 1, WOOD_L);
-        }
-        if (pose === 'walls') {
-          cell(3, 7, 1, 6, WOOD);
-          cell(12, 7, 1, 6, WOOD);
-          // back wall
-          cell(4, 8, 8, 5, WOOD_L);
-          // texture
-          cell(5, 9, 2, 1, WOOD);
-          cell(9, 10, 2, 1, WOOD);
-          cell(6, 11, 2, 1, WOOD);
-        }
-        if (pose === 'door') {
-          cell(3, 7, 1, 6, WOOD);
-          cell(12, 7, 1, 6, WOOD);
-          cell(4, 8, 8, 5, WOOD_L);
-          // door
-          cell(6, 8, 2, 5, WOOD);
-          cell(7, 11, 1, 1, WOOD_D);
-          // window
-          cell(9, 8, 2, 2, GLASS);
-          cell(9, 8, 1, 1, GLASS_D);
-        }
-        if (pose === 'roof') {
-          // walls + door + window
-          cell(3, 7, 1, 6, WOOD);
-          cell(12, 7, 1, 6, WOOD);
-          cell(4, 8, 8, 5, WOOD_L);
-          cell(6, 8, 2, 5, WOOD);
-          cell(9, 8, 2, 2, GLASS);
-          // roof
-          cell(2, 6, 12, 1, ROOF);
-          cell(3, 5, 10, 1, ROOF_L);
-          cell(5, 4, 6, 1, ROOF);
-        }
-        if (pose === 'flowers') {
-          cell(3, 7, 1, 6, WOOD);
-          cell(12, 7, 1, 6, WOOD);
-          cell(4, 8, 8, 5, WOOD_L);
-          cell(6, 8, 2, 5, WOOD);
-          cell(9, 8, 2, 2, GLASS);
-          cell(2, 6, 12, 1, ROOF);
-          cell(3, 5, 10, 1, ROOF_L);
-          cell(5, 4, 6, 1, ROOF);
-          // flowers outside
-          cell(0, 13, 2, 1, STEM);
-          cell(0, 12, 2, 1, FLOWER1);
-          cell(14, 13, 2, 1, STEM);
-          cell(14, 12, 2, 1, FLOWER3);
-          cell(1, 12, 1, 1, FLOWER2);
-          cell(15, 12, 1, 1, FLOWER2);
-        }
-        if (pose === 'happy') {
-          cell(3, 7, 1, 6, WOOD);
-          cell(12, 7, 1, 6, WOOD);
-          cell(4, 8, 8, 5, WOOD_L);
-          cell(6, 8, 2, 5, WOOD);
-          cell(7, 11, 1, 1, WOOD_D);
-          cell(9, 8, 2, 2, GLASS);
-          cell(2, 6, 12, 1, ROOF);
-          cell(3, 5, 10, 1, ROOF_L);
-          cell(5, 4, 6, 1, ROOF);
-          // lots of flowers
-          cell(0, 13, 2, 1, STEM);
-          cell(0, 12, 2, 1, FLOWER1);
-          cell(14, 13, 2, 1, STEM);
-          cell(14, 12, 2, 1, FLOWER3);
-          cell(2, 13, 1, 1, STEM);
-          cell(2, 12, 1, 1, FLOWER2);
-          cell(13, 13, 1, 1, STEM);
-          cell(13, 12, 1, 1, FLOWER1);
-        }
-      }
-
-      let t = 0;
-      function loop() {
-        ctx.clearRect(0, 0, 64, 64);
-        // sky
-        ctx.fillStyle = '#e6f3ff';
-        ctx.fillRect(0, 0, 64, 64);
-
-        drawHouse(stage, t);
-        drawSteve(stage, t);
-
-        t++;
-        requestAnimationFrame(loop);
-      }
-      loop();
+      card.classList.add(info.cls);
+      document.getElementById('statusLine1').textContent = info.line1;
+      document.getElementById('statusLine2').textContent = info.line2;
+      document.getElementById('statusPlayers').textContent =
+        players + (players === 1 ? ' player online' : ' players online');
     })();
   </script>
+  <!-- STATUS TAB END -->
   <!-- ========================================================= -->
-  <!-- END BUILD ART BLOCK                                       -->
-  <!-- ========================================================= -->
 
-  <!-- ADD NEW UPDATES AT THE BOTTOM OF THIS LIST -->
-
-  <div class="line">
-    <span class="date">2027-01-01</span>
-    <span class="tag">Initialization</span>
-    <span>Axis makes this site to update players.</span>
-  </div>
-
-  <div class="line">
-    <span class="date">2027-01-01</span>
-    <span class="tag">Chunks</span>
-    <span>500,000+ chunks generated (12000) world border for overworld.</span>
-  </div>
-
-  <div class="line">
-    <span class="date">2027-01-01</span>
-    <span class="tag">Chunks</span>
-    <span>99,000+ chunks generated (5000) world border for nether.</span>
-  </div>
-
-  <div class="line">
-    <span class="date">2027-01-01</span>
-    <span class="tag">Chunks</span>
-    <span>99,000+ chunks generated (5000) world border for End.</span>
-  </div>
-
-  <div class="line">
-    <span class="date">2027-01-02</span>
-    <span class="tag">Stack</span>
-    <span>Changed the base software to Fabric.</span>
-  </div>
-
-  <div class="line">
-    <span class="date">2027-01-02</span>
-    <span class="tag">Optimizations</span>
-    <span>Added aggressive optimizations & improved networking stack.</span>
-  </div>
-
-  <!-- PASTE NEXT ONE HERE -->
+  <!-- ===== TAB SWITCHER SCRIPT ===== -->
+  <script>
+    (function() {
+      const buttons = document.querySelectorAll('.tab-btn');
+      const panels = document.querySelectorAll('.tab-panel');
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          buttons.forEach(b => b.classList.toggle('active', b === btn));
+          panels.forEach(p => p.classList.toggle('active', p.id === 'tab-' + target));
+        });
+      });
+    })();
+  </script>
 
   <footer>
     made by Axis° managed by Axis°
